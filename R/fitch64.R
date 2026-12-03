@@ -37,9 +37,10 @@ init_fitch <- function(obj, parsinfo=FALSE, order=FALSE, m=4L, ...){
 #' @export
 fitch <- function(tree, data, site = "pscore"){
   assert_treeish(tree)
-  if(!all(is.binary(tree))) tree <- multi2di(tree)
   assert_phyDat(data)
   site <- match.arg(tolower(site), c("pscore", "site"))
+  # the bit-parallel algorithm needs binary trees, sankoff handles polytomies
+  if(!all(is.binary(tree))) return(sankoff(tree, data, site = site))
   tree <- reorder(tree, "postorder")
   nr <- attr(data, "nr")
   fun <- function(tree, site="pscore", nr){

@@ -81,7 +81,9 @@ starting trees and is an option for the argument perturbation in
 
 The "SPR" rearrangements are so far only available for the "fitch" method,
 "sankoff" only uses "NNI". The "fitch" algorithm only works correct for
-binary trees.
+binary trees, \code{fitch} (and \code{parsimony} with method "fitch")
+therefore computes the score of trees which are not binary with the
+"sankoff" algorithm.
 }
 \examples{
 

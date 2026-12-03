@@ -16,6 +16,27 @@ expect_equal(sankoff(tree1, dat), 1)
 expect_equal(sankoff(tree2, dat), 2)
 expect_equal(parsimony(tree1, dat), 1)
 
+# trees which are not binary: exact score, independent of the random number
+# generator (fitch used to resolve the polytomy at random)
+tree_star <- read.tree(text = "(t1:1,t2:1,t3:1,t4:1);")
+dat_star <- phyDat(c(t1 = "a", t2 = "a", t3 = "t", t4 = "t"), type = "USER",
+                   levels = c("a", "t"))
+expect_equal(sankoff(tree_star, dat_star), 2)
+expect_equal(fitch(tree_star, dat_star), 2)
+expect_equal(parsimony(tree_star, dat_star), 2)
+expect_equal(replicate(20, fitch(tree_star, dat_star)), rep(2, 20))
+expect_equal(fitch(tree_star, dat_star, site = "site"), 2)
+expect_equal(fitch(c(tree1, tree_star), dat), c(1, 2))
+
+tree_poly <- read.tree(text = paste0("(((t1:1,t2:1,t3:1):1,(t4:1,t5:1):1,",
+                                     "t6:1):1,(t7:1,t8:1,t9:1):1,t10:1);"))
+dat_poly <- phyDat(matrix(sample(c("a", "c", "g", "t"), 10 * 200, TRUE), 10,
+                          dimnames = list(tree_poly$tip.label, NULL)),
+                   type = "USER", levels = c("a", "c", "g", "t"))
+expect_equal(fitch(tree_poly, dat_poly), sankoff(tree_poly, dat_poly))
+expect_equal(fitch(tree_poly, dat_poly, site = "site"),
+             sankoff(tree_poly, dat_poly, site = "site"))
+
 
 # test bab
 all_pars <- fitch(all_trees, yeast)

@@ -17,7 +17,9 @@
 #'
 #' The "SPR" rearrangements are so far only available for the "fitch" method,
 #' "sankoff" only uses "NNI". The "fitch" algorithm only works correct for
-#' binary trees.
+#' binary trees, \code{fitch} (and \code{parsimony} with method "fitch")
+#' therefore computes the score of trees which are not binary with the
+#' "sankoff" algorithm.
 #'
 #' @aliases parsimony
 #' @param data A object of class phyDat containing sequences.
