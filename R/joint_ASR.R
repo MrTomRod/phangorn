@@ -41,13 +41,13 @@ joint_pml <- function(x){
     if(pa==root) break()
     for(j in 1:nc){
       pp <- tmp1 + rep(log(P_i[j,]), each=nr)
-      pos <- max.col(pp)
+      pos <- max_col(pp)
       L[,j,pa]<- pp[ cbind(lnr, pos)]
       C[,j,pa] <- pos
     }
   }
   pp <- tmp1 + rep(log(x$bf), each=nr)
-  pos <- max.col(pp)
+  pos <- max_col(pp)
   L[,,pa] <- pp
   C[,,pa] <- pos
   tree <- reorder(tree)

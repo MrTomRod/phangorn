@@ -2,6 +2,16 @@
 
 NEW FEATURES
 
+    o options(phangorn.ties = "first") makes the hard states assigned to the
+
+      nodes by ancestral.pml / anc_pml and ancestral.pars / anc_pars
+
+      deterministic: among equally probable states the first is chosen
+
+      instead of a random one, so the result no longer depends on the state
+
+      of the random number generator. The default is unchanged.
+
     o move to the future framework. This allows to adapt parallelization
 
       by the user specific to its hardware.

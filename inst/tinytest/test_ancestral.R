@@ -31,6 +31,7 @@ expect_equal(unname(unlist(anc_one$prob)), c(0.5, 0.5, 1, 0))
 
 
 
+
 # dna tests differs from other data types as it may returns ambiguous data
 # test ancestral generics
 #    test.ml1 <- ancestral.pml(fit, type = "ml")
@@ -63,6 +64,35 @@ expect_equal(anc_ml$tree, anc_ml_disc$tree)
 expect_equal(anc_ml$data[tree$tip.label], anc_ml_disc$data)
 #expect_equal(anc_ml[[3]], anc_ml_disc[[3]])
 expect_equal(baseFreq(anc_ml$state), baseFreq(anc_ml_disc$state))
+
+# equally probable states: random by default, reproducible with phangorn.ties
+tree_tie <- read.tree(text = "((t1:1,t2:1):1,(t3:1,t4:1):1);")
+dat_tie <- phyDat(c(t1 = "a", t2 = "a", t3 = "t", t4 = "t"), type = "USER",
+                  levels = c("a", "t"))
+fit_tie <- pml(tree_tie, dat_tie)
+root_state <- function(fit) {
+  anc <- ancestral.pml(fit, type = "ml", return = "phyDat")
+  unlist(anc[[Ntip(fit$tree) + 1L]])
+}
+old_opt <- options(phangorn.ties = "first")
+states <- sapply(1:20, function(i) {
+  set.seed(i)
+  root_state(fit_tie)
+})
+expect_equal(states, rep(1, 20))
+# the random number generator is not used
+set.seed(1)
+u <- runif(1)
+set.seed(1)
+invisible(root_state(fit_tie))
+expect_equal(runif(1), u)
+# joint reconstruction
+joint_states <- sapply(1:20, function(i) {
+  set.seed(i)
+  as.character(anc_pml(fit_tie)$state)[1]
+})
+expect_equal(joint_states, rep("a", 20))
+options(old_opt)
 
 
 

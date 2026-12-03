@@ -18,6 +18,14 @@
 #' With parsimony reconstruction one has to keep in mind that there will be
 #' often no unique solution.
 #'
+#' If several states are (almost) equally probable the most likely state is
+#' chosen at random, so the result depends on the state of the random number
+#' generator. With \code{options(phangorn.ties = "first")} the first of these
+#' states is chosen instead, which makes the result reproducible without
+#' \code{set.seed}. This affects the state assigned to the nodes by
+#' \code{ancestral.pml}, \code{anc_pml}, \code{ancestral.pars} and
+#' \code{anc_pars}, not the probabilities.
+#'
 #' The functions use the node labels of the provided tree (also if part of the
 #' \code{pml} object) if these are unique. Otherwise the function
 #' \code{ape::MakeNodeLabel} is used to create them.
@@ -163,7 +171,7 @@ ancestral.pml <- function(object, type = "marginal", return = "ancestral", ...) 
       tmp_max  <- fitchCoding2ambiguous(tmp_max)
     }
     else {
-      tmp_max  <- pos[max.col(tmp)]
+      tmp_max  <- pos[max_col(tmp)]
     }
     result[[j - nTips]] <- tmp
     result2[[j - nTips]] <- tmp_max

@@ -143,6 +143,25 @@ as.phyDat.ancestral <- function(x, ...) {
 
 
 
+# Index of the largest value in each row. Ties (values within a relative
+# tolerance of 1e-5 as in max.col) are broken at random, unless
+# options(phangorn.ties = "first"): then the first of the tied columns is used.
+max_col <- function(m){
+  if(!identical(getOption("phangorn.ties", "random"), "first")) return(max.col(m))
+  tol <- 1e-5 * apply(abs(m), 1, function(x) max(x[is.finite(x)], 0))
+  best <- m[, 1]
+  res <- rep(1L, nrow(m))
+  for(j in seq_len(ncol(m))[-1]){
+    up <- m[, j] > best + tol
+    up[is.na(up)] <- FALSE
+    best[up] <- m[up, j]
+    res[up] <- j
+  }
+  res[rowSums(is.na(m)) > 0] <- NA_integer_
+  res
+}
+
+
 highest_state <- function(x, ...) {
   type <- attr(x, "type")
   fun2 <- function(x) {
@@ -157,7 +176,7 @@ highest_state <- function(x, ...) {
     contr <- attr(x, "contrast")
     attr <- attributes(x)
     pos <- match(attr$levels, attr$allLevels)
-    res <- lapply(x, function(x, pos) pos[max.col(x)], pos)
+    res <- lapply(x, function(x, pos) pos[max_col(x)], pos)
   }
   attributes(res) <- attributes(x)
   class(res) <- "phyDat"

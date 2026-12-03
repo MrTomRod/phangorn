@@ -62,6 +62,14 @@ If the input tree does not contain unique node labels the function
 With parsimony reconstruction one has to keep in mind that there will be
 often no unique solution.
 
+If several states are (almost) equally probable the most likely state is
+chosen at random, so the result depends on the state of the random number
+generator. With \code{options(phangorn.ties = "first")} the first of these
+states is chosen instead, which makes the result reproducible without
+\code{set.seed}. This affects the state assigned to the nodes by
+\code{ancestral.pml}, \code{anc_pml}, \code{ancestral.pars} and
+\code{anc_pars}, not the probabilities.
+
 The functions use the node labels of the provided tree (also if part of the
 \code{pml} object) if these are unique. Otherwise the function
 \code{ape::MakeNodeLabel} is used to create them.
