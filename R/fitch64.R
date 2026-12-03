@@ -33,6 +33,14 @@ init_fitch <- function(obj, parsinfo=FALSE, order=FALSE, m=4L, ...){
 #' @rdname parsimony
 #' @export
 fitch <- function(tree, data, site = "pscore"){
+  ## The bit-parallel algorithm needs a binary tree. A multifurcating tree used to be resolved with
+  ## multi2di(), i.e. RANDOMLY (random = TRUE), so the score depended on the state of the random number
+  ## generator (and a resolved tree can have a lower score than the tree itself). Use the exact
+  ## (Sankoff, unit costs = Fitch-Hartigan) score of the tree as given instead.
+  if(inherits(tree, "phylo") && !is.binary(tree))
+    return(sankoff(tree, data, site = if(site == "pscore") "pscore" else "site"))
+  if(inherits(tree, "multiPhylo") && any(!is.binary(tree)))
+    return(sapply(tree, fitch, data, site))
   if(any(!is.binary(tree))) tree <- multi2di(tree)
   tree <- reorder(tree, "postorder")
   nr <- attr(data, "nr")
