@@ -152,7 +152,7 @@ ancestral.pml <- function(object, type = "marginal", return = "prob", ...) {
       tmp_max  <- fitchCoding2ambiguous(tmp_max)
     }
     else {
-      tmp_max  <- pos[max.col(tmp)]
+      tmp_max  <- pos[.max_col(tmp)]
     }
     result[[j - nTips]] <- tmp
     result2[[j - nTips]] <- tmp_max
@@ -293,6 +293,29 @@ as.phyDat.ancestral <- function(x, ...) {
 
 
 
+## Index of the largest value in each row, for hard state calls. Ties (up to the relative tolerance of
+## max.col) are resolved at random, as max.col() does (the default, so results depend on the state of the
+## random number generator), unless options(phangorn.ties = "first"): then the first of the tied
+## states in column order, deterministically. The tolerance logic is that of max.col's C code (R_max_col):
+## a value counts as a tie with the running maximum if it is within 1e-5 * max(|row|) of it.
+.max_col <- function(m){
+  if(!identical(getOption("phangorn.ties", "random"), "first")) return(max.col(m))
+  nc <- ncol(m)
+  na_row <- rowSums(is.na(m)) > 0
+  a <- m[, 1]
+  tol <- 1e-5 * apply(abs(m), 1, function(r) { r <- r[is.finite(r)]; if(length(r)) max(r) else 0 })
+  k <- rep(1L, nrow(m))
+  for(j in seq_len(nc)[-1]){
+    b <- m[, j]
+    up <- !is.na(b) & !is.na(a) & b > a + tol
+    a[up] <- b[up]
+    k[up] <- j
+  }
+  k[na_row] <- NA_integer_
+  k
+}
+
+
 highest_state <- function(x, ...) {
   type <- attr(x, "type")
   fun2 <- function(x) {
@@ -307,7 +330,7 @@ highest_state <- function(x, ...) {
     contr <- attr(x, "contrast")
     attr <- attributes(x)
     pos <- match(attr$levels, attr$allLevels)
-    res <- lapply(x, function(x, pos) pos[max.col(x)], pos)
+    res <- lapply(x, function(x, pos) pos[.max_col(x)], pos)
   }
   attributes(res) <- attributes(x)
   class(res) <- "phyDat"
