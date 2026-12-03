@@ -547,7 +547,7 @@ ptree <- function(tree, data, acctran=TRUE, return = "prob", tips=FALSE, ...) {
   f <- init_fitch(data, FALSE, FALSE, m=2L)
   f$traverse(edge)
   tmp <- reorder(tree)$edge
-  tmp <- tmp[tmp[,2]>Ntip(tree),]
+  tmp <- tmp[tmp[,2]>Ntip(tree), , drop=FALSE]
   if(length(tmp)>0 && acctran==TRUE)f$acctran_traverse(tmp)
   res <- res_state <- vector("list", nNode)
   res <- vector("list", m)
